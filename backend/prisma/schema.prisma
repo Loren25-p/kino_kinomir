@@ -1,0 +1,418 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  firstName String?
+  lastName  String?
+  avatar    String?
+  role      Role     @default(USER)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  favorites     Favorite[]
+  watchLater    WatchLater[]
+  watchHistory  WatchHistory[]
+  reviews       Review[]
+  ratings       Rating[]
+  playlists     Playlist[]
+  subscriptions Subscription[]
+
+  @@map("users")
+}
+
+model Movie {
+  id          String   @id @default(cuid())
+  title       String
+  titleEn     String?
+  description String
+  descriptionEn String?
+  releaseDate DateTime
+  duration    Int      // в минутах
+  ageRating   String?  // 0+, 6+, 12+, 16+, 18+
+  poster      String?
+  backdrop    String?
+  trailer     String?
+  imdbRating  Float?
+  kinopoiskRating Float?
+  isSeries    Boolean  @default(false)
+  totalSeasons Int?
+  totalEpisodes Int?
+  status      MovieStatus @default(ACTIVE)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  genres      MovieGenre[]
+  countries   MovieCountry[]
+  actors      MovieActor[]
+  directors   MovieDirector[]
+  writers     MovieWriter[]
+  episodes    Episode[]
+  reviews     Review[]
+  ratings     Rating[]
+  favorites   Favorite[]
+  watchLater  WatchLater[]
+  watchHistory WatchHistory[]
+  playlists   PlaylistMovie[]
+  tags       MovieTag[]
+
+  @@map("movies")
+}
+
+model Series {
+  id          String   @id @default(cuid())
+  movieId     String   @unique
+  movie       Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  seasons     Season[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("series")
+}
+
+model Season {
+  id          String   @id @default(cuid())
+  seriesId    String
+  series      Series   @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  number      Int
+  title       String?
+  titleEn     String?
+  description String?
+  descriptionEn String?
+  poster      String?
+  episodes    Episode[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([seriesId, number])
+  @@map("seasons")
+}
+
+model Episode {
+  id          String   @id @default(cuid())
+  seasonId    String
+  season      Season   @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  number      Int
+  title       String
+  titleEn     String?
+  description String?
+  descriptionEn String?
+  duration    Int      // в минутах
+  thumbnail   String?
+  videoUrl    String
+  subtitles   String?  // JSON с субтитрами
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  watchHistory WatchHistory[]
+  reviews     Review[]
+  ratings     Rating[]
+
+  @@unique([seasonId, number])
+  @@map("episodes")
+}
+
+model Genre {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  nameEn    String   @unique
+  slug      String   @unique
+  icon      String?
+  color     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  movies    MovieGenre[]
+
+  @@map("genres")
+}
+
+model Country {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  nameEn    String   @unique
+  code      String   @unique // ISO 3166-1 alpha-2
+  flag      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  movies    MovieCountry[]
+
+  @@map("countries")
+}
+
+model Actor {
+  id          String   @id @default(cuid())
+  firstName   String
+  lastName    String
+  fullName    String
+  fullNameEn  String?
+  biography   String?
+  biographyEn String?
+  birthDate   DateTime?
+  deathDate   DateTime?
+  photo      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  movies     MovieActor[]
+  directed   MovieDirector[]
+  written    MovieWriter[]
+
+  @@map("actors")
+}
+
+model Tag {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  nameEn    String   @unique
+  slug      String   @unique
+  color     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  movies    MovieTag[]
+
+  @@map("tags")
+}
+
+model Collection {
+  id          String   @id @default(cuid())
+  name        String
+  nameEn      String?
+  description String?
+  descriptionEn String?
+  poster      String?
+  isPublic    Boolean  @default(true)
+  createdBy   String
+  user        User     @relation(fields: [createdBy], references: [id], onDelete: Cascade)
+  movies      CollectionMovie[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("collections")
+}
+
+model Playlist {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  isPublic    Boolean  @default(false)
+  createdBy   String
+  user        User     @relation(fields: [createdBy], references: [id], onDelete: Cascade)
+  movies      PlaylistMovie[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("playlists")
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  content   String
+  rating    Int      // 1-10
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movieId   String?
+  movie     Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  episodeId String?
+  episode   Episode? @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  isPublic  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("reviews")
+}
+
+model Rating {
+  id        String   @id @default(cuid())
+  value     Int      // 1-10
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movieId   String?
+  movie     Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  episodeId String?
+  episode   Episode? @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, movieId, episodeId])
+  @@map("ratings")
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movieId   String
+  movie     Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, movieId])
+  @@map("favorites")
+}
+
+model WatchLater {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movieId   String
+  movie     Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, movieId])
+  @@map("watch_later")
+}
+
+model WatchHistory {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movieId   String?
+  movie     Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  episodeId String?
+  episode   Episode? @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  progress  Float    // прогресс просмотра в процентах
+  duration  Int      // общая длительность в секундах
+  watchedAt DateTime @default(now())
+
+  @@map("watch_history")
+}
+
+model Subscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan      String   // BASIC, PREMIUM, ULTRA
+  status    SubscriptionStatus @default(ACTIVE)
+  startDate DateTime @default(now())
+  endDate   DateTime?
+  stripeId  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("subscriptions")
+}
+
+// Junction tables
+model MovieGenre {
+  movieId String
+  movie   Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  genreId String
+  genre   Genre @relation(fields: [genreId], references: [id], onDelete: Cascade)
+
+  @@id([movieId, genreId])
+  @@map("movie_genres")
+}
+
+model MovieCountry {
+  movieId   String
+  movie     Movie   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  countryId String
+  country   Country @relation(fields: [countryId], references: [id], onDelete: Cascade)
+
+  @@id([movieId, countryId])
+  @@map("movie_countries")
+}
+
+model MovieActor {
+  movieId String
+  movie   Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  actorId String
+  actor   Actor @relation(fields: [actorId], references: [id], onDelete: Cascade)
+  role    String? // роль в фильме
+
+  @@id([movieId, actorId])
+  @@map("movie_actors")
+}
+
+model MovieDirector {
+  movieId   String
+  movie     Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  directorId String
+  director  Actor @relation(fields: [directorId], references: [id], onDelete: Cascade)
+
+  @@id([movieId, directorId])
+  @@map("movie_directors")
+}
+
+model MovieWriter {
+  movieId  String
+  movie    Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  writerId String
+  writer   Actor @relation(fields: [writerId], references: [id], onDelete: Cascade)
+
+  @@id([movieId, writerId])
+  @@map("movie_writers")
+}
+
+model MovieTag {
+  movieId String
+  movie   Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  tagId   String
+  tag     Tag   @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([movieId, tagId])
+  @@map("movie_tags")
+}
+
+model CollectionMovie {
+  collectionId String
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  movieId      String
+  movie        Movie     @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  order        Int       @default(0)
+
+  @@id([collectionId, movieId])
+  @@map("collection_movies")
+}
+
+model PlaylistMovie {
+  playlistId String
+  playlist   Playlist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+  movieId    String
+  movie      Movie   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  order      Int     @default(0)
+
+  @@id([playlistId, movieId])
+  @@map("playlist_movies")
+}
+
+// Enums
+enum Role {
+  USER
+  ADMIN
+  MODERATOR
+}
+
+enum MovieStatus {
+  ACTIVE
+  INACTIVE
+  DRAFT
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELLED
+  EXPIRED
+  PENDING
+}

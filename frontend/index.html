@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <!-- SEO Meta Tags -->
+    <title>Kino Kinomir - Онлайн Кинотеатр | Фильмы и сериалы в HD качестве</title>
+    <meta name="description" content="Смотрите лучшие фильмы и сериалы онлайн в высоком качестве. Тысячи фильмов, удобный поиск, персональные рекомендации. Kino Kinomir - ваш онлайн кинотеатр." />
+    <meta name="keywords" content="онлайн кинотеатр, фильмы онлайн, сериалы онлайн, смотреть фильмы, кино, movies, series, streaming" />
+    <meta name="author" content="Kino Kinomir" />
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://kinokinomir.com/" />
+    <meta property="og:title" content="Kino Kinomir - Онлайн Кинотеатр" />
+    <meta property="og:description" content="Смотрите лучшие фильмы и сериалы онлайн в высоком качестве. Тысячи фильмов, удобный поиск, персональные рекомендации." />
+    <meta property="og:image" content="https://kinokinomir.com/og-image.jpg" />
+    <meta property="og:site_name" content="Kino Kinomir" />
+    <meta property="og:locale" content="ru_RU" />
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://kinokinomir.com/" />
+    <meta property="twitter:title" content="Kino Kinomir - Онлайн Кинотеатр" />
+    <meta property="twitter:description" content="Смотрите лучшие фильмы и сериалы онлайн в высоком качестве. Тысячи фильмов, удобный поиск, персональные рекомендации." />
+    <meta property="twitter:image" content="https://kinokinomir.com/twitter-image.jpg" />
+    
+    <!-- Additional Meta Tags -->
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#f2751a" />
+    <meta name="msapplication-TileColor" content="#f2751a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Kino Kinomir" />
+    
+    <!-- Preconnect to external domains -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    
+    <!-- Fonts -->
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" as="style" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" />
+    
+    <!-- Manifest -->
+    <link rel="manifest" href="/manifest.json" />
+    
+    <!-- Icons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Kino Kinomir",
+      "url": "https://kinokinomir.com",
+      "description": "Онлайн кинотеатр с тысячами фильмов и сериалов в высоком качестве",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://kinokinomir.com/search?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Kino Kinomir",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://kinokinomir.com/logo.png"
+        }
+      }
+    }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    
+    <!-- Performance Monitoring -->
+    <script>
+      // Performance monitoring
+      if ('performance' in window) {
+        window.addEventListener('load', () => {
+          const perfData = performance.getEntriesByType('navigation')[0];
+          if (perfData) {
+            console.log('Page Load Time:', perfData.loadEventEnd - perfData.loadEventStart, 'ms');
+            console.log('DOM Content Loaded:', perfData.domContentLoadedEventEnd - perfData.domContentLoadedEventStart, 'ms');
+          }
+        });
+      }
+      
+      // Service Worker registration
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js')
+            .then((registration) => {
+              console.log('SW registered: ', registration);
+            })
+            .catch((registrationError) => {
+              console.log('SW registration failed: ', registrationError);
+            });
+        });
+      }
+    </script>
+  </body>
+</html>
